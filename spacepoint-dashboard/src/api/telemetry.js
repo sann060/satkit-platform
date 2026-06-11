@@ -1,0 +1,43 @@
+const BASE = 'http://localhost:8080';
+
+export const fetchSimulatedTelemetry = () =>
+  fetch(`${BASE}/simulated/telemetry`).then(r => r.json());
+
+export const fetchMissions = () =>
+  fetch(`${BASE}/missions`).then(r => r.json());
+
+export const fetchMission = (id) =>
+  fetch(`${BASE}/missions/${id}`).then(r => r.json());
+
+export const fetchTelemetry = (missionId) =>
+  fetch(`${BASE}/missions/${missionId}/telemetry`).then(r => r.json());
+
+export const fetchLogs = (missionId) =>
+  fetch(`${BASE}/missions/${missionId}/logs`).then(r => r.json());
+
+export const fetchSubsystems = (missionId) =>
+  fetch(`${BASE}/missions/${missionId}/subsystems`).then(r => r.json());
+
+export const postTelemetry = (missionId, data) =>
+  fetch(`${BASE}/missions/${missionId}/telemetry`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).then(r => r.json());
+
+export const fetchLogsByLevel = (missionId, level) =>
+  fetch(`${BASE}/missions/${missionId}/logs/filter?level=${level}`).then(r => r.json());
+
+export const postLog = (missionId, level, message) =>
+  fetch(`${BASE}/missions/${missionId}/logs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ level, message })
+  }).then(r => r.json());
+
+export const deleteLog = (missionId, logId) =>
+  fetch(`${BASE}/missions/${missionId}/logs/${logId}`, {
+    method: 'DELETE'
+  });
+
+  

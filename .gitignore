@@ -1,0 +1,33 @@
+# ==========================================
+# BACKEND IGNORES (Satkit_backend)
+# ==========================================
+Satkit_backend/target/
+Satkit_backend/*.class
+Satkit_backend/*.log
+Satkit_backend/.idea/
+Satkit_backend/*.iml
+Satkit_backend/.classpath
+Satkit_backend/.project
+Satkit_backend/.settings/
+Satkit_backend/.factorypath
+Satkit_backend/.mvn/
+Satkit_backend/mvnw
+Satkit_backend/mvnw.cmd
+
+# ==========================================
+# FRONTEND IGNORES (spacepoint-dashboard)
+# ==========================================
+**spacepoint-dashboard/node_modules/
+spacepoint-dashboard/build/
+spacepoint-dashboard/dist/
+spacepoint-dashboard/.env.local
+spacepoint-dashboard/.env.development.local
+spacepoint-dashboard/.env.test.local
+spacepoint-dashboard/.env.production.local
+
+# ==========================================
+# SYSTEM IGNORES
+# ==========================================
+.DS_Store
+Thumbs.db
+*.log

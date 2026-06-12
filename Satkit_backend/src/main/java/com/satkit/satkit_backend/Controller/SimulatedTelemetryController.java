@@ -5,9 +5,11 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Random;
+import java.util.Arrays;
 
 @RestController
 @RequestMapping("/simulated")
+@CrossOrigin(origins = "http://localhost:3000") // Ensures your React frontend can reach this endpoint without CORS blocks
 public class SimulatedTelemetryController {
 
     private final Random random = new Random();
@@ -82,6 +84,68 @@ public class SimulatedTelemetryController {
                 Map.entry("system_status",        "nominal"),
                 Map.entry("cdhs_uptime",          uptime),
                 Map.entry("board_status",         "NOMINAL")
+        );
+    }
+
+    @PostMapping("/command")
+    public Map<String, Object> executeCommand(@RequestBody Map<String, String> payload) {
+        String rawCommand = payload.get("command");
+        String responseMessage;
+        boolean success = true;
+
+        if (rawCommand == null || rawCommand.trim().isEmpty()) {
+            return Map.of("success", false, "message", "Error: Empty command payload received.");
+        }
+
+        // Clean up text and parse spaces to isolate parameters (e.g. "UPDATE_BEACON 5 HEALTHY")
+        String trimmedInput = rawCommand.trim();
+        String[] parts = trimmedInput.split("\\s+");
+        String baseCmd = parts[0].toUpperCase();
+
+        // Process real-world CubeSat flight scenarios mapped out from the SUCHAI flight logs
+        switch (baseCmd) {
+            case "RESET_WDT":
+                responseMessage = "OBC: WATCHDOG TIMER RESET SUCCESSFUL // COUNTER REGISTERS CLEAR [0x00]";
+                break;
+
+            case "DOWNLOAD_TM":
+                responseMessage = "TRX: SUB-ORBITAL LINK CONFIRMED. DOWNLOADING TELEMETRY PACKETS 0x001 THROUGH 0x14F...";
+                break;
+
+            case "UPDATE_BEACON":
+                String period = parts.length > 1 ? parts[1] : "1";
+                String textPayload = parts.length > 2 ? String.join(" ", Arrays.copyOfRange(parts, 2, parts.length)) : "SAT-KIT-MVP";
+                responseMessage = String.format("TRX: BEACON SCHEDULE RECONFIGURED. PERIOD: %sm | DATA STRING: \"%s\"", period, textPayload);
+                break;
+
+            case "QUEUE_SCIENCE":
+                String scheduleTime = parts.length > 1 ? parts[1] : "00:00";
+                responseMessage = String.format("OBC: AUTONOMOUS FLIGHT TASK ASSIGNED. MISSION TIMELINE LOGGED FOR STAMP [%s]", scheduleTime);
+                break;
+
+            case "COLLECT_SAMPLE":
+                responseMessage = "PAYLOAD: MAGNETOSPHERE PARTICLE INSTRUMENT ACTIVATED // BUFFER LOADING NOMINAL";
+                break;
+
+            case "REBOOT_OBC":
+                responseMessage = "CRITICAL: ON-BOARD PROCESSING CORE SHUTTING DOWN FOR REBOOT. GROUND TERMINAL LINK SEVERED.";
+                success = false; // Emphasizes failure/severed linkage color mapping in React CSS styles
+                break;
+
+            case "HELP":
+                responseMessage = "AVAILABLE GROUND TELECOMMANDS: [DOWNLOAD_TM, UPDATE_BEACON, RESET_WDT, QUEUE_SCIENCE, COLLECT_SAMPLE, REBOOT_OBC]";
+                break;
+
+            default:
+                responseMessage = String.format("ERR: UNRECOGNIZED TELECOMMAND CONTEXT [%s]. TYPE 'HELP' FOR VALID DISPATCH STRINGS.", baseCmd);
+                success = false;
+                break;
+        }
+
+        return Map.of(
+                "success", success,
+                "message", responseMessage,
+                "timestamp", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
         );
     }
 }

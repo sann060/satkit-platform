@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SpacePoint Aerospace 3D Engine</title>
+  <style>
+    body { margin: 0; overflow: hidden; background-color: #0c101a; }
+    canvas { width: 100vw; height: 100vh; display: block; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <script>
+    // 1. Scene setup with a beautiful space-to-earth atmospheric gradient background
+    const scene = new THREE.Scene();
+    
+    // Create an elegant space-station style linear atmosphere background
+    const canvasBg = document.createElement('canvas');
+    canvasBg.width = 2;
+    canvasBg.height = 512;
+    const ctx = canvasBg.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 512);
+    gradient.addColorStop(0, '#04060a');   // Deep space void
+    gradient.addColorStop(0.7, '#0c1626'); // High ionosphere
+    gradient.addColorStop(1, '#1b3255');   // Low earth atmospheric scattering gleam
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 2, 512);
+    
+    const bgTexture = new THREE.CanvasTexture(canvasBg);
+    scene.background = bgTexture;
+
+    // 2. Camera & High-Fidelity Rendering Core
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(2.5, 2, 5.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 3. Realistic Space Station Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    sunLight.position.set(10, 8, 5);
+    scene.add(sunLight);
+
+    // Earth shine bounce light (subtle blue under-lighting)
+    const earthShine = new THREE.DirectionalLight(0x4ca6ff, 0.6);
+    earthShine.position.set(-5, -10, -2);
+    scene.add(earthShine);
+
+    // 4. Constructing a Highly Detailed High-Contrast Satellite Assembly
+    const satelliteGroup = new THREE.Group();
+
+    // Material definitions
+    const chromeBodyMat = new THREE.MeshStandardMaterial({ 
+      color: 0xdddddd, 
+      metalness: 0.9, 
+      roughness: 0.15,
+      name: 'foil-chassis'
+    });
+    
+    const solarCellMat = new THREE.MeshStandardMaterial({ 
+      color: 0x051a3a, 
+      metalness: 0.6, 
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1
+    });
+
+    const goldTrimMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+
+    // Main Chassis Structure (Polished Metallic CubeSat Framework)
+    const bodyGeo = new THREE.BoxGeometry(1.2, 2.2, 1.2);
+    const chassis = new THREE.Mesh(bodyGeo, chromeBodyMat);
+    satelliteGroup.add(chassis);
+
+    // Instrument details to make it look realistic (Nadir communication dish assembly)
+    const dishGlowGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.1, 16);
+    const dish = new THREE.Mesh(dishGlowGeo, goldTrimMat);
+    dish.position.set(0, -1.15, 0);
+    satelliteGroup.add(dish);
+
+    // Left Solar Panel Structure with Highlight Trimming
+    const panelFrameGeo = new THREE.BoxGeometry(0.04, 1.8, 1.1);
+    const leftPanelFrame = new THREE.Mesh(panelFrameGeo, goldTrimMat);
+    leftPanelFrame.position.set(-0.64, 0, 0);
+    
+    const cellGeo = new THREE.BoxGeometry(0.02, 1.7, 1.0);
+    const leftCells = new THREE.Mesh(cellGeo, solarCellMat);
+    leftCells.position.set(-0.02, 0, 0);
+    leftPanelFrame.add(leftCells);
+    satelliteGroup.add(leftPanelFrame);
+
+    // Right Solar Panel Structure with Highlight Trimming
+    const rightPanelFrame = new THREE.Mesh(panelFrameGeo, goldTrimMat);
+    rightPanelFrame.position.set(0.64, 0, 0);
+    
+    const rightCells = new THREE.Mesh(cellGeo, solarCellMat);
+    rightCells.position.set(0.02, 0, 0);
+    rightPanelFrame.add(rightCells);
+    satelliteGroup.add(rightPanelFrame);
+
+    scene.add(satelliteGroup);
+
+    // Add a beautiful starfield canvas layer to complete the telemetry tracker theme
+    const starsGeo = new THREE.BufferGeometry();
+    const starsCount = 200;
+    const starPositions = new Float32Array(starsCount * 3);
+    for(let i = 0; i < starsCount * 3; i++) {
+      starPositions[i] = (Math.random() - 0.5) * 50;
+    }
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08 });
+    const starField = new THREE.Points(starsGeo, starsMat);
+    scene.add(starField);
+
+    // 5. Real-Time Telemetry Data Updates (Smooth Transition Interpolation)
+    let targetX = 0, targetY = 0, targetZ = 0;
+
+    window.addEventListener('message', (event) => {
+      const telemetry = event.data;
+      if (telemetry) {
+        // Convert incoming degrees to radians seamlessly
+        targetX = THREE.MathUtils.degToRad(telemetry.pitch || 0);
+        targetY = THREE.MathUtils.degToRad(telemetry.yaw || 0);
+        targetZ = THREE.MathUtils.degToRad(telemetry.roll || 0);
+      }
+    });
+
+    // 6. Animation Frame Engine Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+
+      // Smooth Lerp transitions so the model turns fluidly instead of snapping on ticks
+      satelliteGroup.rotation.x += (targetX - satelliteGroup.rotation.x) * 0.1;
+      satelliteGroup.rotation.y += (targetY - satelliteGroup.rotation.y) * 0.1;
+      satelliteGroup.rotation.z += (targetZ - satelliteGroup.rotation.z) * 0.1;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Responsive Canvas resizing
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

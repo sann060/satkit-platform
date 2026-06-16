@@ -17,13 +17,14 @@ Satkit_backend/mvnw.cmd
 # ==========================================
 # FRONTEND IGNORES (spacepoint-dashboard)
 # ==========================================
-**spacepoint-dashboard/node_modules/
+spacepoint-dashboard/node_modules/
 spacepoint-dashboard/build/
 spacepoint-dashboard/dist/
 spacepoint-dashboard/.env.local
 spacepoint-dashboard/.env.development.local
 spacepoint-dashboard/.env.test.local
 spacepoint-dashboard/.env.production.local
+C:/Users/sanni/Desktop/SpacePoint/node_modules
 
 # ==========================================
 # SYSTEM IGNORES

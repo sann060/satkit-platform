@@ -19,15 +19,20 @@ public class MissionMapper {
     }
 
     public static TelemetryDTO toDTO(Telemetry t) {
+        if (t == null) return null;
         TelemetryDTO dto = new TelemetryDTO();
         dto.setId(t.getId());
-        dto.setMissionId(t.getMission().getId());
+        dto.setMissionId(t.getMission() != null ? t.getMission().getId() : null);
         dto.setTimestamp(t.getTimestamp());
+        dto.setPitch(t.getPitch());
+        dto.setRoll(t.getRoll());
+        dto.setYaw(t.getYaw());
         dto.setBatteryVoltage(t.getBatteryVoltage());
         dto.setBatteryCurrent(t.getBatteryCurrent());
+        dto.setBatteryPercentage(t.getBatteryPercentage());
         dto.setPanelTemp(t.getPanelTemp());
         dto.setSystemTemp(t.getSystemTemp());
-        dto.setSolarCurrent(t.getSolarCurrent());
+        dto.setMissionTime(t.getMissionTime());
         return dto;
     }
 
@@ -37,6 +42,7 @@ public class MissionMapper {
         dto.setMissionId(l.getMission().getId());
         dto.setTimestamp(l.getTimestamp());
         dto.setLevel(l.getLevel());
+        dto.setMessage(l.getMessage());
         return dto;
     }
 

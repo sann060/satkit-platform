@@ -17,7 +17,7 @@ Satkit_backend/mvnw.cmd
 # ==========================================
 # FRONTEND IGNORES (spacepoint-dashboard)
 # ==========================================
-**spacepoint-dashboard/node_modules/
+spacepoint-dashboard/node_modules/
 spacepoint-dashboard/build/
 spacepoint-dashboard/dist/
 spacepoint-dashboard/.env.local
@@ -31,3 +31,9 @@ spacepoint-dashboard/.env.production.local
 .DS_Store
 Thumbs.db
 *.log
+.vscode/
+
+/build/
+/dist/
+.gradle/
+jspm_packages/

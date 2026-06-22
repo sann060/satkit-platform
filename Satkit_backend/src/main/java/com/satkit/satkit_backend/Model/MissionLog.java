@@ -1,6 +1,7 @@
 package com.satkit.satkit_backend.Model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,6 +31,7 @@ public class MissionLog {
     private LogLevel level;
 
     @Column(name = "message", length = 2000)
+    @JsonProperty("message")
     private String message;
 
     @PrePersist

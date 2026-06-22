@@ -24,7 +24,6 @@ spacepoint-dashboard/.env.local
 spacepoint-dashboard/.env.development.local
 spacepoint-dashboard/.env.test.local
 spacepoint-dashboard/.env.production.local
-C:/Users/sanni/Desktop/SpacePoint/node_modules
 
 # ==========================================
 # SYSTEM IGNORES
@@ -32,3 +31,9 @@ C:/Users/sanni/Desktop/SpacePoint/node_modules
 .DS_Store
 Thumbs.db
 *.log
+.vscode/
+
+/build/
+/dist/
+.gradle/
+jspm_packages/

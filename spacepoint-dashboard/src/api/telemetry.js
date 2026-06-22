@@ -1,7 +1,12 @@
 const BASE = 'http://localhost:8080';
 
-export const fetchSimulatedTelemetry = () =>
-  fetch(`${BASE}/simulated/telemetry`).then(r => r.json());
+export async function fetchSimulatedTelemetry() {
+  const response = await fetch('http://localhost:8080/api/telemetry/latest');
+  if (!response.ok) {
+    throw new Error('Ground Station Downlink Disconnected');
+  }
+  return await response.json();
+}
 
 export const fetchMissions = () =>
   fetch(`${BASE}/missions`).then(r => r.json());

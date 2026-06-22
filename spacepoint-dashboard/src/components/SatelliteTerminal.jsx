@@ -30,11 +30,11 @@ const SatelliteTerminal = () => {
     setTimeout(async () => {
       try {
         // Send the full raw input sentence directly to the Spring Boot backend
-        const response = await fetch('http://localhost:8080/simulated/command', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command: rawInput }),
-        });
+        const response = await fetch('http://localhost:8080/api/telemetry/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: rawInput }) 
+      });
 
         const data = await response.json();
 

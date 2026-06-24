@@ -1,4 +1,6 @@
 package com.satkit.satkit_backend.Controller;
+import com.satkit.satkit_backend.dto.LoginRequest;
+import java.util.Optional;
 
 
 import com.satkit.satkit_backend.Model.User;
@@ -57,5 +59,28 @@ public class UserController {
         if (!userRepo.existsById(id)) return ResponseEntity.notFound().build();
         userRepo.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
+        // 1. Find the user by their username in the database repository
+        Optional<User> userOpt = userRepo.findAll().stream()
+                .filter(u -> u.getName().equalsIgnoreCase(loginRequest.getUsername()))
+                .findFirst();
+
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+
+            // 2. Simple password verification match check
+            if (user.getPassword() != null && user.getPassword().equals(loginRequest.getPassword())) {
+                // Return user details including their designated authorization role
+                return ResponseEntity.ok(MissionMapper.toDTO(user));
+            } else {
+                return ResponseEntity.status(401).body("Invalid credentials. Password mismatch.");
+            }
+        }
+
+        return ResponseEntity.status(404).body("User profile not discovered in system directory.");
     }
 }

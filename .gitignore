@@ -1,0 +1,33 @@
+# ==========================================
+# BACKEND IGNORES (Satkit_backend)
+# ==========================================
+# Python / FastAPI
+venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ==========================================
+# FRONTEND IGNORES (spacepoint-dashboard)
+# ==========================================
+spacepoint-dashboard/node_modules/
+spacepoint-dashboard/build/
+spacepoint-dashboard/dist/
+spacepoint-dashboard/.env.local
+spacepoint-dashboard/.env.development.local
+spacepoint-dashboard/.env.test.local
+spacepoint-dashboard/.env.production.local
+
+# ==========================================
+# SYSTEM IGNORES
+# ==========================================
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+
+/build/
+/dist/
+.gradle/
+jspm_packages/
